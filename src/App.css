@@ -241,3 +241,59 @@ td {
   background: #f8f9fa;
   border-radius: 8px;
 }
+
+/* Add to App.css */
+
+.rewards-table {
+  margin: 20px 0;
+  overflow-x: auto;
+}
+
+.rewards-table table {
+  min-width: 600px;
+}
+
+.rewards-table td:first-child {
+  font-weight: 500;
+  color: #333;
+}
+
+.reward-summary {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 2px solid #f0f0f0;
+}
+
+.reward-summary h4 {
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.stat-card {
+  background: #f8f9fa;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.stat-card span {
+  display: block;
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.stat-card strong {
+  font-size: 18px;
+  color: #333;
+}
+
+.stat-card .positive {
+  color: #2e7d32;
+}

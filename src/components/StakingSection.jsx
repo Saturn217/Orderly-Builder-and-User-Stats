@@ -1,4 +1,4 @@
-// StakingSection.js
+// src/components/StakingSection.jsx
 import React, { useState, useEffect } from 'react';
 
 function StakingSection({ address, loading: parentLoading }) {
@@ -11,10 +11,10 @@ function StakingSection({ address, loading: parentLoading }) {
 
   const fetchAllStakingData = async () => {
     if (!address) return;
-    
+
     setLoading(true);
     setError(null);
-    
+
     try {
       // Fetch all endpoints in parallel with address parameter
       const [balanceRes, unstakeRes, overviewRes, vestingRes] = await Promise.all([
@@ -33,7 +33,7 @@ function StakingSection({ address, loading: parentLoading }) {
       if (unstakeData.success) setUnstakeDetails(unstakeData.data);
       if (overviewData.success) setOverview(overviewData.data);
       if (vestingData.success) setVestingList(vestingData.data.rows || []);
-      
+
     } catch (err) {
       setError('Failed to fetch staking data');
       console.error(err);
@@ -54,9 +54,9 @@ function StakingSection({ address, loading: parentLoading }) {
     <div className="section">
       <h2>⚡ Staking Dashboard</h2>
       <p className="address-badge">Address: {address}</p>
-      
+
       {error && <div className="error">{error}</div>}
-      
+
       {loading ? (
         <div className="loader">Loading staking data...</div>
       ) : (
@@ -67,15 +67,15 @@ function StakingSection({ address, loading: parentLoading }) {
               <h3>💰 Staked Balance</h3>
               <div className="stat">
                 <span>Total Staked:</span>
-                <strong>{balance.total_staked_balance.toLocaleString()} USDC</strong>
+                <strong>{balance.total_staked_balance?.toLocaleString() || '0'} USDC</strong>
               </div>
               <div className="stat">
                 <span>ORDER Staked:</span>
-                <strong>{balance.total_staked_order.toLocaleString()} ORDER</strong>
+                <strong>{balance.total_staked_order?.toLocaleString() || '0'} ORDER</strong>
               </div>
               <div className="stat">
                 <span>esORDER Staked:</span>
-                <strong>{balance.total_staked_esorder.toLocaleString()} esORDER</strong>
+                <strong>{balance.total_staked_esorder?.toLocaleString() || '0'} esORDER</strong>
               </div>
             </div>
           )}
@@ -86,7 +86,7 @@ function StakingSection({ address, loading: parentLoading }) {
               <h3>⏳ Unstaking Details</h3>
               <div className="stat">
                 <span>Total Unstaking:</span>
-                <strong>{unstakeDetails.total_unstake_order} ORDER</strong>
+                <strong>{unstakeDetails.total_unstake_order || '0'} ORDER</strong>
               </div>
               {unstakeDetails.unstaked_end_time && (
                 <div className="stat">
@@ -119,7 +119,7 @@ function StakingSection({ address, loading: parentLoading }) {
                       <td>#{vest.vest_request_id}</td>
                       <td>{new Date(vest.vest_start_time).toLocaleDateString()}</td>
                       <td>{new Date(vest.vest_end_time).toLocaleDateString()}</td>
-                      <td>{vest.total_vest_amount.toLocaleString()}</td>
+                      <td>{vest.total_vest_amount?.toLocaleString()}</td>
                       <td>
                         <span className={`badge status-${vest.status}`}>
                           {vest.status}
@@ -132,33 +132,69 @@ function StakingSection({ address, loading: parentLoading }) {
             </div>
           )}
 
-          {/* Overview Chart Section */}
+          {/* Overview Section with REWARDS and DATES */}
           {overview && overview.rows && overview.rows.length > 0 && (
             <div className="card full-width">
-              <h3>📈 Staking Overview</h3>
+              <h3>📈 Staking Overview & Rewards History</h3>
               <p className="total-stake">
-                Total Network Stake: ${overview.total_stake.toLocaleString()}
+                Total Network Stake: ${parseFloat(overview.total_stake || 0).toLocaleString()}
               </p>
-              <div className="chart-container">
-                {/* You can add a chart library here (Recharts, Chart.js, etc.) */}
+
+              <div className="rewards-table">
                 <table>
                   <thead>
                     <tr>
-                      <th>Date</th>
-                      <th>USD Reward</th>
-                      <th>Total Staked (USD)</th>
+                      <th>📅 Date</th>
+                      <th>💰 USD Reward</th>
+                      <th>💵 Total Staked (USD)</th>
                     </tr>
                   </thead>
                   <tbody>
                     {overview.rows.map((row, idx) => (
                       <tr key={idx}>
-                        <td>{row.date}</td>
-                        <td className="positive">+${row.usd_reward.toLocaleString()}</td>
-                        <td>${row.total_staked_usd.toLocaleString()}</td>
+                        <td>
+                          <strong>{row.date}</strong> {/* ← Date is displayed here! */}
+                        </td>
+                        <td className="positive">
+                          +${parseFloat(row.usd_reward || 0).toLocaleString()}
+                        </td>
+                        <td>
+                          ${parseFloat(row.total_staked_usd || 0).toLocaleString()}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Optional: Summary Stats */}
+              <div className="reward-summary">
+                <h4>Rewards Summary</h4>
+                <div className="stats-grid">
+                  <div className="stat-card">
+                    <span>Total Reward Days</span>
+                    <strong>{overview.rows.length} days</strong>
+                  </div>
+                  <div className="stat-card">
+                    <span>Average Daily Reward</span>
+                    <strong>
+                      +${(
+                        overview.rows.reduce((sum, row) => sum + (row.usd_reward || 0), 0) /
+                        overview.rows.length
+                      ).toLocaleString()}
+                    </strong>
+                  </div>
+                  <div className="stat-card">
+                    <span>Latest Reward</span>
+                    <strong className="positive">
+                      +${(overview.rows[overview.rows.length - 1]?.usd_reward || 0).toLocaleString()}
+                    </strong>
+                  </div>
+                  <div className="stat-card">
+                    <span>Latest Date</span>
+                    <strong>{overview.rows[overview.rows.length - 1]?.date}</strong>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -168,4 +204,4 @@ function StakingSection({ address, loading: parentLoading }) {
   );
 }
 
-export default StakingSection
+export default StakingSection;
