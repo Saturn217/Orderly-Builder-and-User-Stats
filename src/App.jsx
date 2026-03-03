@@ -17,7 +17,7 @@ function App() {
 
   return (
     <div className="App">
-      <h1>🔍 Orderly Network Explorer</h1>
+      <h1>🔍 Orderly User Stats </h1>
       
       {/* Address Input Form */}
       <div className="address-form">
